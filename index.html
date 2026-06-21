@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Warrior Arena - Eternal War</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Главный контейнер игры -->
+    <div id="game-container">
+        <!-- Игровое поле -->
+        <canvas id="game-canvas"></canvas>
+        
+        <!-- Интерфейс пользователя -->
+        <div id="ui-layer">
+            <!-- Полоса здоровья -->
+            <div id="health-bar-container">
+                <div id="health-bar">
+                    <span id="health-text">100 / 100</span>
+                </div>
+            </div>
+            
+            <!-- Полоса опыта -->
+            <div id="experience-bar-container">
+                <div id="experience-bar">
+                    <span id="level-text">Уровень 1</span>
+                </div>
+            </div>
+            
+            <!-- Информация об игроке -->
+            <div id="player-info">
+                <div id="player-class">Класс: Новобранец</div>
+                <div id="player-weapon">Оружие: Лазерная винтовка</div>
+                <div id="player-kills">Убийств: 0</div>
+            </div>
+            
+            <!-- Миникарта -->
+            <div id="minimap-container">
+                <canvas id="minimap"></canvas>
+            </div>
+            
+            <!-- Таблица лидеров -->
+            <div id="leaderboard">
+                <h3>⚔️ Лидеры Арены ⚔️</h3>
+                <ul id="leaderboard-list"></ul>
+            </div>
+            
+            <!-- Меню улучшений -->
+            <div id="upgrade-menu" class="hidden">
+                <h2>🔧 Улучшения 🔧</h2>
+                <div id="upgrade-points">Очки: <span id="points-available">0</span></div>
+                
+                <div class="upgrade-grid">
+                    <div class="upgrade-item" data-stat="damage">
+                        <span class="upgrade-icon">⚔️</span>
+                        <span class="upgrade-name">Урон</span>
+                        <span class="upgrade-value" id="damage-value">0</span>
+                        <button class="upgrade-btn" onclick="upgradeStat('damage')">+</button>
+                    </div>
+                    <div class="upgrade-item" data-stat="fireRate">
+                        <span class="upgrade-icon">🔫</span>
+                        <span class="upgrade-name">Скорострельность</span>
+                        <span class="upgrade-value" id="fire-rate-value">0</span>
+                        <button class="upgrade-btn" onclick="upgradeStat('fireRate')">+</button>
+                    </div>
+                    <div class="upgrade-item" data-stat="maxHealth">
+                        <span class="upgrade-icon">❤️</span>
+                        <span class="upgrade-name">Здоровье</span>
+                        <span class="upgrade-value" id="max-health-value">0</span>
+                        <button class="upgrade-btn" onclick="upgradeStat('maxHealth')">+</button>
+                    </div>
+                    <div class="upgrade-item" data-stat="speed">
+                        <span class="upgrade-icon">🏃</span>
+                        <span class="upgrade-name">Скорость</span>
+                        <span class="upgrade-value" id="speed-value">0</span>
+                        <button class="upgrade-btn" onclick="upgradeStat('speed')">+</button>
+                    </div>
+                    <div class="upgrade-item" data-stat="regeneration">
+                        <span class="upgrade-icon">💚</span>
+                        <span class="upgrade-name">Регенерация</span>
+                        <span class="upgrade-value" id="regeneration-value">0</span>
+                        <button class="upgrade-btn" onclick="upgradeStat('regeneration')">+</button>
+                    </div>
+                    <div class="upgrade-item" data-stat="magazineSize">
+                        <span class="upgrade-icon">📦</span>
+                        <span class="upgrade-name">Магазин</span>
+                        <span class="upgrade-value" id="magazine-size-value">0</span>
+                        <button class="upgrade-btn" onclick="upgradeStat('magazineSize')">+</button>
+                    </div>
+                    <div class="upgrade-item" data-stat="reloadSpeed">
+                        <span class="upgrade-icon">🔄</span>
+                        <span class="upgrade-name">Перезарядка</span>
+                        <span class="upgrade-value" id="reload-speed-value">0</span>
+                        <button class="upgrade-btn" onclick="upgradeStat('reloadSpeed')">+</button>
+                    </div>
+                </div>
+                
+                <button id="close-upgrade-menu" class="menu-btn">Закрыть</button>
+            </div>
+            
+            <!-- Меню смены оружия -->
+            <div id="weapon-menu" class="hidden">
+                <h2>🎯 Выбор оружия 🎯</h2>
+                <div id="weapon-list"></div>
+                <button id="close-weapon-menu" class="menu-btn">Закрыть</button>
+            </div>
+            
+            <!-- Меню выбора режима -->
+            <div id="mode-menu" class="hidden">
+                <h2>⚔️ Режим игры ⚔️</h2>
+                <div class="mode-list">
+                    <button class="mode-btn" data-mode="arena">🌍 Свободная арена</button>
+                    <button class="mode-btn" data-mode="capture">🏴 Захват точек</button>
+                    <button class="mode-btn" data-mode="team">👥 Командный бой</button>
+                    <button class="mode-btn" data-mode="survival">🛡️ Выживание</button>
+                </div>
+            </div>
+            
+            <!-- Главное меню -->
+            <div id="main-menu">
+                <div class="menu-content">
+                    <h1>⚔️ Dark Warrior Arena ⚔️</h1>
+                    <h2>Вечная Война</h2>
+                    <div class="menu-buttons">
+                        <button id="start-game-btn" class="menu-btn">Начать игру</button>
+                        <button id="settings-btn" class="menu-btn">Настройки</button>
+                    </div>
+                    <div class="menu-info">
+                        <p>Управление: WASD - движение, Мышь - прицеливание и стрельба</p>
+                        <p>U - меню улучшений | 1-4 - выбор оружия | M - карта</p>
+                        <p>Прогресс сохраняется автоматически</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Экран смерти -->
+            <div id="death-screen" class="hidden">
+                <h2>💀 Пал на поле боя 💀</h2>
+                <p>Уровень: <span id="death-level">1</span></p>
+                <p>Убийств: <span id="death-kills">0</span></p>
+                <p>Достигнут класс: <span id="death-class">Новобранец</span></p>
+                <button id="respawn-btn" class="menu-btn">Возродиться</button>
+            </div>
+            
+            <!-- Уведомления -->
+            <div id="notifications"></div>
+            
+            <!-- Счётчик волн (режим выживания) -->
+            <div id="wave-counter" class="hidden">
+                <span>Волна: <span id="current-wave">1</span></span>
+            </div>
+            
+            <!-- Босс предупреждение -->
+            <div id="boss-warning" class="hidden">
+                <h2>⚠️ БОСС ПРИБЛИЖАЕТСЯ ⚠️</h2>
+            </div>
+        </div>
+    </div>
+    
+    <script src="game.js"></script>
+</body>
+</html>
